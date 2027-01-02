@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4EA8DE" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Ounjai Pod" />
+  <title>Ounjai Pod — บัญชีรายรับ-รายจ่าย</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'sans-serif'],
+            body: ['Sarabun', 'Prompt', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Theme CSS Variables (Pastel Themes: pink | matcha | butter | sky) */
+    :root {
+      --bg-app: #FDF5F7;
+      --bg-card: #FFFFFF;
+      --bg-soft: #FCE8EE;
+      --border-soft: #F6D4DF;
+      --accent: #F4729B;
+      --accent-dark: #DF5682;
+      --accent-text: #B83863;
+      --accent-soft: #FFE4EC;
+      --text-main: #2B2429;
+      --text-muted: #7C6E76;
+    }
+    body[data-theme="matcha"] {
+      --bg-app: #F3F8F5;
+      --bg-card: #FFFFFF;
+      --bg-soft: #E3F1E8;
+      --border-soft: #C7E3D1;
+      --accent: #4CA67B;
+      --accent-dark: #388862;
+      --accent-text: #256647;
+      --accent-soft: #D9EFE2;
+      --text-main: #1F2D25;
+      --text-muted: #62786B;
+    }
+    body[data-theme="butter"] {
+      --bg-app: #FCF9EE;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F7EFC9;
+      --border-soft: #EEDFA1;
+      --accent: #E0B22E;
+      --accent-dark: #C39518;
+      --accent-text: #8F6A08;
+      --accent-soft: #FCF0C2;
+      --text-main: #2E291A;
+      --text-muted: #7D7356;
+    }
+    body[data-theme="sky"] {
+      --bg-app: #F1F8FD;
+      --bg-card: #FFFFFF;
+      --bg-soft: #E0F0FC;
+      --border-soft: #C2E0F7;
+      --accent: #4EA8DE;
+      --accent-dark: #2F89C2;
+      --accent-text: #1B6291;
+      --accent-soft: #D6ECFA;
+      --text-main: #1C2E3D;
+      --text-muted: #5B768C;
+    }
+    body.reduce-motion *,
+    body.reduce-motion *::before,
+    body.reduce-motion *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+    body {
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--accent-soft) 0%, transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.85) 0%, transparent 42%);
+      color: var(--text-main);
+      font-family: 'Sarabun', 'Prompt', sans-serif;
+      padding-bottom: 96px;
+    }
+    .app-card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: 28px;
+      box-shadow: 0 10px 26px -14px rgba(43, 36, 41, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .cute-frame {
+      border-radius: 34px;
+      border: 2.5px dashed var(--border-soft);
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(6px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .sheet-enter {
+      animation: sheetUp 0.22s ease-out;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+  </style>
+</head>
+<body data-theme="sky" class="min-h-screen antialiased">
+  <!-- Toast -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] hidden px-4 py-2.5 rounded-full text-sm font-medium text-white shadow-lg" style="background: var(--accent-dark);"></div>
+
+  <!-- App Container (Mobile-first centered frame on desktop) -->
+  <div class="max-w-md mx-auto min-h-screen px-3.5 pt-3.5">
+    <div class="cute-frame px-3 pt-3.5 pb-4">
+      <!-- Top Header: Bunny Mascot + Mode Switcher -->
+      <header class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border-2 shadow-sm" style="background: var(--accent-soft); border-color: var(--border-soft);">
+            <svg id="bunnySvg" viewBox="0 0 64 64" class="w-10 h-10">
+              <ellipse cx="24" cy="18" rx="6" ry="14" fill="#FFFFFF" stroke="#2B2429" stroke-width="2.2" transform="rotate(-8 24 18)"/>
+              <ellipse cx="40" cy="18" rx="6" ry="14" fill="#FFFFFF" stroke="#2B2429" stroke-width="2.2" transform="rotate(8 40 18)"/>
+              <ellipse cx="24" cy="19" rx="2.8" ry="8" fill="#F9B5CA" transform="rotate(-8 24 19)"/>
+              <ellipse cx="40" cy="19" rx="2.8" ry="8" fill="#F9B5CA" transform="rotate(8 40 19)"/>
+              <circle cx="32" cy="36" r="15" fill="#FFFFFF" stroke="#2B2429" stroke-width="2.2"/>
+              <circle cx="27" cy="35" r="2" fill="#2B2429"/>
+              <circle cx="37" cy="35" r="2" fill="#2B2429"/>
+              <path d="M29 40 Q32 43 35 40" fill="none" stroke="#2B2429" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="22" cy="38" r="2.6" fill="#F9B5CA" opacity="0.7"/>
+              <circle cx="42" cy="38" r="2.6" fill="#F9B5CA" opacity="0.7"/>
+              <path id="bunnyApron" d="M20 51 Q32 46 44 51 L46 61 L18 61 Z" fill="#89C4A7" stroke="#2B2429" stroke-width="1.8" class="hidden"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h1 class="text-lg font-bold leading-tight">Ounjai Pod</h1>
+              <span id="modeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent-text);">โหมดบุคคล</span>
+            </div>
+            <p id="modeSubtitle" class="text-xs truncate" style="color: var(--text-muted);">ยอดสุทธิบวก! น้องกระต่ายยิ้มแฉ่งเลย</p>
+          </div>
+        </div>
+
+        <div class="flex p-1 rounded-full shrink-0 border" style="background: var(--bg-card); border-color: var(--border-soft);">
+          <button type="button" data-mode="personal" class="mode-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">บุคคล</button>
+          <button type="button" data-mode="business" class="mode-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">ธุรกิจ</button>
+        </div>
+      </header>
+
+      <!-- Sub-Tabs Strip (Scrollable) -->
+      <nav id="subTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-2"></nav>
+
+      <!-- Dynamic Content Area -->
+      <main id="mainContent" class="space-y-4"></main>
+    </div>
+  </div>
+
+  <!-- Floating Center (+) Button -->
+  <button id="openAddSheetBtn" type="button" aria-label="บันทึกรายการ"
+    class="fixed bottom-12 left-1/2 -translate-x-1/2 z-40 w-[60px] h-[60px] rounded-full text-white text-3xl font-medium shadow-xl flex items-center justify-center active:scale-95 transition cursor-pointer border-4 border-white"
+    style="background: var(--accent);">+</button>
+
+  <!-- Bottom Navigation Bar -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-md" style="background: rgba(255,255,255,0.92); border-color: var(--border-soft);">
+    <div class="max-w-md mx-auto grid grid-cols-5 items-center py-2 px-2 text-[11px] font-semibold">
+      <button type="button" data-nav="overview" class="nav-btn flex flex-col items-center py-1.5 rounded-2xl transition cursor-pointer">
+        <span id="navOverviewLabel">ภาพรวม</span>
+      </button>
+      <button type="button" data-nav="tx" class="nav-btn flex flex-col items-center py-1.5 rounded-2xl transition cursor-pointer">
+        <span>ธุรกรรม</span>
+      </button>
+      <div class="pointer-events-none"></div>
+      <button type="button" data-nav="wallets" class="nav-btn flex flex-col items-center py-1.5 rounded-2xl transition cursor-pointer">
+        <span>กระเป๋า</span>
+      </button>
+      <button type="button" data-nav="menu" class="nav-btn flex flex-col items-center py-1.5 rounded-2xl transition cursor-pointer">
+        <span>เมนู</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Bottom Sheet: บันทึกรายการ -->
+  <div id="addSheetBackdrop" class="fixed inset-0 z-50 hidden bg-black/35 backdrop-blur-[2px] flex items-end justify-center">
+    <div class="sheet-enter w-full max-w-md bg-white rounded-t-[30px] p-4 pb-5 shadow-2xl max-h-[94vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-base font-bold">บันทึกรายการ</h2>
+        <button id="closeAddSheetBtn" type="button" class="px-3 py-1 rounded-full text-xs font-semibold cursor-pointer" style="background: var(--bg-soft); color: var(--text-main);">ปิด</button>
+      </div>
+
+      <div id="sheetTypeTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1.5 mb-2"></div>
+
+      <div class="flex items-center justify-between px-3 py-1.5 rounded-2xl border mb-2" style="background: var(--bg-app); border-color: var(--border-soft);">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="sheetCurrentWalletIcon" class="text-xl">💵</span>
+          <div class="min-w-0">
+            <p id="sheetCurrentWalletBal" class="text-xs font-bold leading-tight">฿0</p>
+            <p id="sheetCurrentWalletName" class="text-[11px] truncate" style="color: var(--text-muted);">เงินสด</p>
+          </div>
+        </div>
+        <button id="toggleWalletPickerBtn" type="button" class="px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer" style="background: var(--accent-soft); color: var(--accent-text);">เปลี่ยนกระเป๋า</button>
+      </div>
+
+      <div id="sheetWalletBox" class="mb-3 hidden">
+        <p id="sheetWalletHeading" class="text-xs font-semibold mb-2" style="color: var(--text-muted);">เลือกกระเป๋าเงิน</p>
+        <div id="sheetWalletGrid" class="grid grid-cols-3 gap-2"></div>
+      </div>
+
+      <div id="singleEntryBox">
+        <div class="mb-2">
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-1.5">
+              <p class="text-[11px] font-semibold" style="color: var(--text-muted);">เลือกหมวดหมู่</p>
+              <button id="openManageCatsBtn" type="button" class="text-[10px] font-bold px-2 py-0.5 rounded-full cursor-pointer border" style="background: #fff; border-color: var(--border-soft); color: var(--accent-text);">✏️ แก้ไข/เพิ่ม</button>
+            </div>
+            <span id="sheetSelectedCatLabel" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent-text);">อาหาร</span>
+          </div>
+          <div id="sheetCategoryGrid" class="grid grid-cols-5 gap-1.5 max-h-24 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <div class="flex items-center gap-2 mb-2">
+          <button id="scanReceiptBtn" type="button" class="px-2.5 py-2 rounded-2xl text-[11px] font-semibold shrink-0 cursor-pointer" style="background: var(--accent-soft); color: var(--accent-text);">📷 สแกน</button>
+          <input id="sheetAmount" type="text" inputmode="decimal" readonly placeholder="0"
+            class="w-full px-3 py-1.5 rounded-2xl border text-right text-xl font-bold focus:outline-none bg-white"
+            style="border-color: var(--border-soft);" />
+        </div>
+
+        <div class="grid grid-cols-5 gap-2 mb-2">
+          <input id="sheetNote" type="text" placeholder="บันทึกเพิ่มเติม / แท็ก"
+            class="col-span-3 px-3 py-1.5 rounded-2xl border text-xs focus:outline-none"
+            style="border-color: var(--border-soft);" />
+          <input id="sheetDate" type="date"
+            class="col-span-2 px-2 py-1.5 rounded-2xl border text-[11px] focus:outline-none"
+            style="border-color: var(--border-soft);" />
+        </div>
+
+        <div id="sheetKeypad" class="grid grid-cols-4 gap-1 mb-2">
+          <button type="button" data-key="7" class="key-btn py-2 rounded-xl text-sm font-bold cursor-pointer" style="background: var(--bg-app);">7</button>
+          <button type="button" data-key="8" class="key-btn py-2 rounded-xl text-sm font-bold cursor-pointer" style="background: var(--bg-app);">8</button>
+          <button type="button" data-key="9" class="key-btn py-2 rounded-xl text-sm font-bold cursor-pointer" style="background: var(--bg-app);">9</button>
+          <button type="button" data-key="+" class="key-btn py-2 rounded-xl text-sm font-bold cursor-pointer" style="background: var(--accent-soft); color: var(--accent-text);">+</button>
+          <button type="button" data-key="4" class="key-btn py-2 rounded-xl text-sm font-bold cursor-pointer" style="background: var(--bg-app);">4</button>
+          <button type="button" data-key="5" class="key-btn py-2 rounded-xl text-sm font-bold cursor-pointer" style="background: var(--bg-app);">5</button>
+          <button type="button" data-key="6" class="key-btn py-2 rounded-xl text-sm font-bold cursor-pointer" style="background: var(--bg-app);">6</button>
+          <button type="button" data-key="-" class="key-btn py-2 rounded-xl text-sm font-bold cursor-pointer" style="background: var(--accent-soft); color: var(--accent-text);">-</button>
+          <button type="button" data-key="1" class="key-btn py-2 rounded-xl text-sm font-bold cursor-pointer" style="background: var(--bg-app);">1</button>
+          <button type="button" data-key="2" class="key-btn py-2 rounded-xl text-sm font-bold cursor-pointer" style="background: var(--bg-app);">2</button>
+          <button type="button" data-key="3" class="key-btn py-2 rounded-xl text-sm font-bold cursor-pointer" style="background: var(--bg-app);">3</button>
+          <button type="button" data-key="*" class="key-btn py-2 rounded-xl text-sm font-bold cursor-pointer" style="background: var(--accent-soft); color: var(--accent-text);">×</button>
+          <button type="button" data-key="." class="key-btn py-2 rounded-xl text-sm font-bold cursor-pointer" style="background: var(--bg-app);">.</button>
+          <button type="button" data-key="0" class="key-btn py-2 rounded-xl text-sm font-bold cursor-pointer" style="background: var(--bg-app);">0</button>
+          <button type="button" data-key="C" class="key-btn py-2 rounded-xl text-xs font-bold cursor-pointer" style="background: var(--bg-soft);">C</button>
+          <button type="button" data-key="BACK" class="key-btn py-2 rounded-xl text-xs font-bold cursor-pointer" style="background: var(--bg-soft);">⌫</button>
+        </div>
+      </div>
+
+      <div id="multiEntryBox" class="hidden space-y-2.5 mb-3">
+        <div class="flex gap-2">
+          <input id="multiNoteInput" type="text" placeholder="รายการย่อย เช่น ค่าข้าว" class="flex-1 px-3 py-2 rounded-2xl border text-xs" style="border-color: var(--border-soft);" />
+          <input id="multiAmtInput" type="number" min="1" placeholder="บาท" class="w-24 px-3 py-2 rounded-2xl border text-xs" style="border-color: var(--border-soft);" />
+          <button id="addMultiItemBtn" type="button" class="px-3.5 py-2 rounded-2xl text-xs font-bold text-white cursor-pointer" style="background: var(--accent);">+</button>
+        </div>
+        <div id="multiItemsList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+      </div>
+
+      <p id="sheetError" class="text-xs text-rose-600 mb-1.5 hidden"></p>
+      <button id="saveEntryBtn" type="button" class="w-full py-3 rounded-2xl text-white font-bold text-sm shadow-md active:scale-[0.99] transition cursor-pointer" style="background: var(--accent);">บันทึกรายการ</button>
+    </div>
+  </div>
+
+  <!-- Modal: เพิ่มงบประมาณ -->
+  <div id="budgetModal" class="fixed inset-0 z-50 hidden bg-black/35 items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-sm border" style="border-color: var(--border-soft);">
+      <h3 class="text-base font-bold mb-3">ตั้งงบประมาณรายหมวด</h3>
+      <label class="block text-xs mb-1" style="color: var(--text-muted);">หมวดหมู่</label>
+      <select id="budgetCatSelect" class="w-full px-3 py-2.5 rounded-2xl border text-sm mb-3" style="border-color: var(--border-soft);">
+        <option value="อาหาร">อาหาร</option>
+        <option value="กาแฟ">กาแฟ</option>
+        <option value="เดินทาง">เดินทาง</option>
+        <option value="ของใช้">ของใช้</option>
+        <option value="อื่นๆ">อื่นๆ</option>
+      </select>
+      <label class="block text-xs mb-1" style="color: var(--text-muted);">วงเงินงบประมาณ (บาท)</label>
+      <input id="budgetLimitInput" type="number" min="1" placeholder="3000" class="w-full px-3 py-2.5 rounded-2xl border text-sm mb-4" style="border-color: var(--border-soft);" />
+      <div class="flex gap-2">
+        <button id="cancelBudgetBtn" type="button" class="flex-1 py-2.5 rounded-2xl text-sm font-semibold cursor-pointer" style="background: var(--bg-soft);">ยกเลิก</button>
+        <button id="saveBudgetBtn" type="button" class="flex-1 py-2.5 rounded-2xl text-sm font-semibold text-white cursor-pointer" style="background: var(--accent);">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: จัดการหมวดหมู่ (เพิ่ม/แก้ไขชื่อ/เปลี่ยนไอคอน) -->
+  <div id="catManagerModal" class="fixed inset-0 z-[60] hidden bg-black/40 items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-sm border max-h-[88vh] overflow-y-auto" style="border-color: var(--border-soft);">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold">จัดการหมวดหมู่</h3>
+        <button id="closeCatManagerBtn" type="button" class="px-3 py-1 rounded-full text-xs font-semibold cursor-pointer" style="background: var(--bg-soft);">ปิด</button>
+      </div>
+      <div class="space-y-2.5 mb-3 p-3 rounded-2xl border" style="background: var(--bg-app); border-color: var(--border-soft);">
+        <p class="text-[11px] font-bold" style="color: var(--text-muted);">เพิ่มหมวดหมู่ใหม่</p>
+        <div class="flex gap-2">
+          <input id="newCatIconInput" type="text" value="✨" class="w-12 px-2 py-2 rounded-xl border text-center text-lg bg-white" style="border-color: var(--border-soft);" />
+          <input id="newCatNameInput" type="text" placeholder="ชื่อหมวดหมู่ เช่น ค่าเน็ต" class="flex-1 px-3 py-2 rounded-xl border text-xs bg-white" style="border-color: var(--border-soft);" />
+          <button id="addNewCatBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white cursor-pointer" style="background: var(--accent);">เพิ่ม</button>
+        </div>
+        <div id="emojiQuickPicker" class="flex flex-wrap gap-1.5 pt-1"></div>
+      </div>
+      <p class="text-[11px] font-bold mb-2" style="color: var(--text-muted);">แตะชื่อหรือไอคอนเพื่อแก้ไข</p>
+      <div id="catManagerList" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ounjai_pod_v1';
+
+    const PERSONAL_WALLETS = [
+      { id: 'cash', name: 'เงินสด', icon: '💵', balance: 0 },
+      { id: 'bank', name: 'บัญชีธนาคาร', icon: '🏦', balance: 0 },
+      { id: 'save', name: 'ออมทรัพย์', icon: '🐷', balance: 0 },
+    ];
+
+    const BUSINESS_WALLETS = [
+      { id: 'drawer', name: 'ลิ้นชักเงินสดหน้าร้าน', icon: '🏪', balance: 0 },
+      { id: 'shop_bank', name: 'บัญชีรับเงินร้านค้า', icon: '🏛️', balance: 0 },
+      { id: 'raw_fund', name: 'กองทุนสำรองวัตถุดิบ', icon: '📦', balance: 0 },
+      { id: 'sales', name: 'ยอดขายหน้าร้าน', icon: '🛒', balance: 0 },
+      { id: 'delivery', name: 'เดลิเวอรี่', icon: '🛵', balance: 0 },
+      { id: 'ingredients', name: 'วัตถุดิบ', icon: '🥕', balance: 0 },
+      { id: 'packaging', name: 'แพ็กเกจจิ้ง', icon: '🎁', balance: 0 },
+      { id: 'utility', name: 'ค่าแรง/ไฟ', icon: '⚡', balance: 0 },
+    ];
+
+    const EXPENSE_CATEGORIES = [
+      { name: 'อาหาร', icon: '🍚' }, { name: 'กาแฟ', icon: '☕' }, { name: 'เครื่องดื่ม', icon: '🧃' },
+      { name: 'ค่าเดินทาง', icon: '🚌' }, { name: 'ช้อปออนไลน์', icon: '🛒' }, { name: 'น้ำมันรถ', icon: '⛽' },
+      { name: 'สกินแคร์', icon: '🧴' }, { name: 'สังสรรค์', icon: '🍻' }, { name: 'ดูหนัง', icon: '🍿' },
+      { name: 'ค่าเช่า', icon: '🏠' }, { name: 'ค่าน้ำไฟ', icon: '💡' }, { name: 'โทรศัพท์', icon: '📱' },
+      { name: 'ผ่อนรถ', icon: '🚗' }, { name: 'เงินออม*แบบสด', icon: '🐷' }, { name: 'ประกัน', icon: '🛡️' },
+      { name: 'บันเทิง', icon: '🎮' }, { name: 'ผ่อนจ่าย', icon: '💳' }, { name: 'เสื้อผ้า', icon: '👕' },
+      { name: 'ค่าหมอ', icon: '🩺' }, { name: 'การศึกษา', icon: '📚' }, { name: 'อุปกรณ์งาน', icon: '💻' },
+      { name: 'ของใช้บ้าน', icon: '🧹' }, { name: 'เครื่องสำอาง', icon: '💄' }, { name: 'ความงาม', icon: '✨' },
+      { name: 'ของขวัญ', icon: '🎁' }, { name: 'สัตว์เลี้ยง', icon: '🐶' }, { name: 'ท่องเที่ยว', icon: '🧳' },
+      { name: 'หนังสือ', icon: '📖' }, { name: 'ทำบุญ', icon: '🙏' }, { name: 'ดอกเบี้ย', icon: '📈' },
+      { name: 'ฉุกเฉิน', icon: '🚑' }, { name: 'หวย', icon: '🎟️' },
+    ];
+
+    const INCOME_CATEGORIES = [
+      { name: 'เงินเดือน', icon: '💼' }, { name: 'งานเสริม', icon: '💰' }, { name: 'ฟรีแลนซ์', icon: '💻' },
+      { name: 'ล่วงเวลา', icon: '⏱️' }, { name: 'โบนัส', icon: '🎁' }, { name: 'ดอกเบี้ย', icon: '🌱' },
+      { name: 'ปันผล', icon: '📈' }, { name: 'ค่าเช่า', icon: '🏢' }, { name: 'ขายของเก่า', icon: '🛍️' },
+      { name: 'คืนเงิน/เครดิต', icon: '↩️' },
+    ];
+
+    const BUSINESS_EXPENSE_CATEGORIES = [
+      { name: 'วัตถุดิบ', icon: '🥕' }, { name: 'แพ็กเกจจิ้ง', icon: '📦' }, { name: 'เงินเดือนลูกจ้าง', icon: '👩‍🍳' },
+      { name: 'ค่าเช่าร้าน', icon: '🏪' }, { name: 'ค่าน้ำ/ไฟร้าน', icon: '💡' }, { name: 'ค่าส่ง/เดลิเวอรี่', icon: '🛵' },
+      { name: 'ค่าการตลาด/แอด', icon: '📣' }, { name: 'อุปกรณ์ร้าน', icon: '🧰' }, { name: 'ค่าแก๊ส/น้ำแข็ง', icon: '🧊' },
+      { name: 'ซ่อมบำรุง', icon: '🔧' }, { name: 'ภาษี/ใบอนุญาต', icon: '🧾' }, { name: 'ค่าแรงพาร์ทไทม์', icon: '⏱️' },
+      { name: 'ของใช้สิ้นเปลือง', icon: '🧻' }, { name: 'เบ็ดเตล็ดร้าน', icon: '📝' },
+    ];
+
+    const BUSINESS_INCOME_CATEGORIES = [
+      { name: 'ยอดขายหน้าร้าน', icon: '🛒' }, { name: 'ยอดขายเดลิเวอรี่', icon: '🛵' }, { name: 'ยอดขายออนไลน์', icon: '📱' },
+      { name: 'ออเดอร์เหมา/จัดเลี้ยง', icon: '🍱' }, { name: 'รับโอน/QR', icon: '💳' }, { name: 'รายได้เสริมร้าน', icon: '💰' },
+      { name: 'คืนเงินจากซัพพลายเออร์', icon: '↩️' },
+    ];
+
+    function getActiveCategories(type) {
+      const t = type === 'income' ? 'income' : 'expense';
+      const customKey = `${state.mode}_${t}`;
+      if (state.customCategories && Array.isArray(state.customCategories[customKey]) && state.customCategories[customKey].length > 0) {
+        return state.customCategories[customKey];
+      }
+      if (state.mode === 'business') {
+        return t === 'income' ? BUSINESS_INCOME_CATEGORIES : BUSINESS_EXPENSE_CATEGORIES;
+      }
+      return t === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+    }
+
+    const DEFAULT_STATE = {
+      mode: 'personal',
+      nav: 'overview',
+      subTab: { personal: 'overview', business: 'overview' },
+      theme: 'sky',
+      reduceMotion: false,
+      deduction: 60000,
+      extraDeduction: 0,
+      withheldTax: 0,
+      taxBracket: 0,
+      customCategories: {},
+      budgets: { 'อาหาร': 0, 'กาแฟ': 0, 'เดินทาง': 0 },
+      transactions: [],
+      inventory: [
+        { name: 'เมล็ดกาแฟคั่วเข้ม', qty: '2.5 กก.', status: 'พร้อมใช้' },
+        { name: 'นมสดพาสเจอร์ไรส์', qty: '12 ลัง', status: 'พร้อมใช้' },
+        { name: 'แก้วพลาสติก 16oz', qty: '150 ใบ', status: 'ใกล้หมด' },
+      ],
+      bizGpPct: 30,
+      bizTargetDailyProfit: 500,
+      bizProducts: [
+        { name: 'นมสดโอริโอ้ปั่น', shopPrice: 45, deliveryPrice: 55, cost: 22 },
+      ],
+      sheet: { type: 'expense', walletId: null, category: 'อาหาร', lockedWallet: false },
+      overviewType: 'expense',
+      businessFilter: 'all',
+      txFilterWallet: 'all',
+      txFilterCat: 'all',
+      txSearch: '',
+      reportTab: 'category',
+      reportType: 'expense',
+      walletTab: 'all',
+      plannedBills: [],
+    };
+
+    let state = loadState();
+    let multiDraftItems = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function fmt(n) {
+      return '฿' + Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits: 0 });
+    }
+
+    function getWallets() {
+      return state.mode === 'personal' ? PERSONAL_WALLETS : BUSINESS_WALLETS;
+    }
+
+    function getModeTx() {
+      return state.transactions.filter(t => t.mode === state.mode);
+    }
+
+    function computeWalletBalances() {
+      const map = {};
+      getWallets().forEach(w => map[w.id] = 0);
+      getModeTx().forEach(t => {
+        if (!(t.walletId in map)) map[t.walletId] = 0;
+        map[t.walletId] += t.type === 'income' ? t.amount : -t.amount;
+      });
+      return map;
+    }
+
+    function applyTheme() {
+      document.body.setAttribute('data-theme', state.theme);
+      document.body.classList.toggle('reduce-motion', !!state.reduceMotion);
+    }
+
+    function renderHeaderAndTabs() {
+      const isBiz = state.mode === 'business';
+      document.getElementById('modeBadge').textContent = isBiz ? 'โหมดธุรกิจ' : 'โหมดบุคคล';
+      document.getElementById('modeSubtitle').textContent = isBiz
+        ? 'น้องกระต่ายผูกผ้ากันเปื้อนดูแลบัญชีร้านค้า'
+        : 'ยอดสุทธิบวก! น้องกระต่ายยิ้มแฉ่งเลย';
+      const apron = document.getElementById('bunnyApron');
+      if (apron) apron.classList.toggle('hidden', !isBiz);
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.style.background = active ? 'var(--accent)' : 'transparent';
+        btn.style.color = active ? '#FFFFFF' : 'var(--text-muted)';
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === state.nav;
+        btn.style.background = active ? 'var(--accent-soft)' : 'transparent';
+        btn.style.color = active ? 'var(--accent-text)' : 'var(--text-muted)';
+      });
+
+      const subTabsEl = document.getElementById('subTabs');
+      const tabs = isBiz
+        ? [
+            { id: 'overview', label: 'ภาพรวมร้าน' },
+            { id: 'summary', label: 'สรุปบัญชี' },
+            { id: 'tx', label: 'ธุรกรรมร้าน' },
+            { id: 'inventory', label: 'วัตถุดิบ/เมนู' },
+            { id: 'gp', label: 'ภาษี' },
+            { id: 'vat', label: 'VAT 7%' },
+          ]
+        : [
+            { id: 'overview', label: 'ภาพรวม' },
+            { id: 'report', label: 'สรุปรายงาน' },
+            { id: 'budget', label: 'งบประมาณ' },
+            { id: 'plan', label: 'วางแผน' },
+            { id: 'networth', label: 'ทรัพย์สินสุทธิ' },
+            { id: 'tax', label: 'ภาษี' },
+          ];
+
+      const curSub = state.subTab[state.mode] || 'overview';
+      subTabsEl.innerHTML = tabs.map(t => {
+        const active = state.nav === 'overview' && curSub === t.id;
+        return `<button type="button" data-sub="${t.id}" class="sub-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer border"
+          style="background:${active ? 'var(--accent)' : 'var(--bg-card)'}; color:${active ? '#FFFFFF' : 'var(--text-main)'}; border-color:${active ? 'var(--accent)' : 'var(--border-soft)'};">${t.label}</button>`;
+      }).join('');
+
+      subTabsEl.querySelectorAll('.sub-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.nav = 'overview';
+          state.subTab[state.mode] = btn.dataset.sub;
+          saveState();
+          render();
+        });
+      });
+    }
+
+    function renderTransactions() {
+      const wallets = getWallets();
+      const balMap = computeWalletBalances();
+      const allTx = getModeTx();
+      const cats = Array.from(new Set(allTx.map(t => t.category).filter(Boolean)));
+      const q = (state.txSearch || '').trim().toLowerCase();
+
+      const filtered = allTx.slice().reverse().filter(t => {
+        if (state.txFilterWallet !== 'all' && t.walletId !== state.txFilterWallet) return false;
+        if (state.txFilterCat !== 'all' && t.category !== state.txFilterCat) return false;
+        if (q) {
+          const wName = (wallets.find(w => w.id === t.walletId)?.name || '').toLowerCase();
+          const hit = (t.note || '').toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q) || wName.includes(q);
+          if (!hit) return false;
+        }
+        return true;
+      });
+
+      const totalBal = Object.values(balMap).reduce((s, v) => s + v, 0);
+      const groupedByDate = [];
+      const groupMap = new Map();
+      filtered.forEach(t => {
+        const key = t.date || '-';
+        if (!groupMap.has(key)) {
+          const entry = { date: key, inc: 0, exp: 0, items: [] };
+          groupMap.set(key, entry);
+          groupedByDate.push(entry);
+        }
+        const entry = groupMap.get(key);
+        if (t.type === 'income') entry.inc += Number(t.amount || 0);
+        else entry.exp += Number(t.amount || 0);
+        entry.items.push(t);
+      });
+
+      return `
+        <section class="app-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">ธุรกรรม</h2>
+            <span class="text-xs font-bold" style="color: var(--accent-text);">คงเหลือ ${fmt(totalBal)}</span>
+          </div>
+          <input id="txSearchInput" type="text" value="${state.txSearch || ''}" placeholder="ค้นหารายการ / หมวดหมู่ / กระเป๋า"
+            class="w-full px-3.5 py-2 rounded-2xl border text-xs focus:outline-none" style="border-color: var(--border-soft);" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="txWalletSelect" class="px-3 py-2 rounded-2xl border text-xs bg-white" style="border-color: var(--border-soft);">
+              <option value="all" ${state.txFilterWallet === 'all' ? 'selected' : ''}>ทุกกระเป๋า</option>
+              ${wallets.map(w => `<option value="${w.id}" ${state.txFilterWallet === w.id ? 'selected' : ''}>${w.icon} ${w.name}</option>`).join('')}
+            </select>
+            <select id="txCatSelect" class="px-3 py-2 rounded-2xl border text-xs bg-white" style="border-color: var(--border-soft);">
+              <option value="all" ${state.txFilterCat === 'all' ? 'selected' : ''}>ทุกหมวดหมู่</option>
+              ${cats.map(c => `<option value="${c}" ${state.txFilterCat === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+        </section>
+
+        <section class="app-card p-4">
+          ${groupedByDate.length === 0
+            ? `<p class="text-xs text-center py-6" style="color: var(--text-muted);">ไม่พบรายการที่ตรงกับตัวกรอง</p>`
+            : `<div class="space-y-4">
+                ${groupedByDate.map(g => `
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between text-[11px] font-bold px-1" style="color: var(--text-muted);">
+                      <span>${g.date}</span>
+                      <span class="flex items-center gap-2">
+                        <span class="text-emerald-600">+${Number(g.inc).toLocaleString('th-TH')} บาท</span>
+                        <span class="text-rose-500">-${Number(g.exp).toLocaleString('th-TH')} บาท</span>
+                      </span>
+                    </div>
+                    <div class="space-y-2">
+                      ${g.items.map(t => {
+                        const w = wallets.find(x => x.id === t.walletId);
+                        return `<div class="flex items-center justify-between gap-2 p-3 rounded-2xl border" style="border-color: var(--border-soft); background: var(--bg-app);">
+                          <div class="min-w-0">
+                            <p class="text-xs font-bold truncate">${t.note || t.category}</p>
+                            <p class="text-[10px]" style="color: var(--text-muted);">${t.category} · ${w ? w.name : ''} · ${t.date}</p>
+                          </div>
+                          <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-xs font-bold ${t.type === 'income' ? 'text-emerald-600' : 'text-rose-500'}">${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}</span>
+                            <button type="button" data-deltx="${t.id}" class="del-tx text-[10px] px-2 py-1 rounded-full cursor-pointer" style="background: var(--bg-soft);">ลบ</button>
+                          </div>
+                        </div>`;
+                      }).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>`
+          }
+        </section>
+      `;
+    }
+
+    function renderOverview() {
+      const tx = getModeTx();
+      const balMap = computeWalletBalances();
+      const totalBal = Object.values(balMap).reduce((s, v) => s + v, 0);
+
+      const now = new Date();
+      const curY = now.getFullYear();
+      const curM = now.getMonth();
+
+      let filteredTx = tx;
+      if (state.mode === 'business' && state.businessFilter === 'sales') {
+        filteredTx = tx.filter(t => t.type === 'income');
+      } else if (state.mode === 'business' && state.businessFilter === 'cost') {
+        filteredTx = tx.filter(t => t.type === 'expense');
+      } else if (state.mode === 'personal') {
+        filteredTx = tx.filter(t => t.type === state.overviewType);
+      }
+
+      const inc = tx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const exp = tx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const net = inc - exp;
+
+      const byCat = {};
+      filteredTx.forEach(t => {
+        const k = t.category || 'อื่นๆ';
+        byCat[k] = (byCat[k] || 0) + t.amount;
+      });
+      const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const totalCat = cats.reduce((s, [, v]) => s + v, 0);
+      const catIconMap = {};
+      [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES, ...BUSINESS_EXPENSE_CATEGORIES, ...BUSINESS_INCOME_CATEGORIES].forEach(c => { catIconMap[c.name] = c.icon; });
+      const bubblePalette = [
+        { bg: '#D6ECFA', border: '#93C5FD', text: '#1B6291' },
+        { bg: '#FFE4EC', border: '#F9A8D4', text: '#B83863' },
+        { bg: '#D9EFE2', border: '#86EFAC', text: '#256647' },
+        { bg: '#FCF0C2', border: '#FDE047', text: '#8F6A08' },
+        { bg: '#EDE9FE', border: '#C4B5FD', text: '#5B21B6' },
+        { bg: '#FFEDD5', border: '#FDBA74', text: '#9A3412' },
+      ];
+
+      const firstDay = new Date(curY, curM, 1).getDay();
+      const daysInMonth = new Date(curY, curM + 1, 0).getDate();
+      const dayMap = {};
+      tx.forEach(t => {
+        const d = new Date(t.date);
+        if (d.getFullYear() === curY && d.getMonth() === curM) {
+          const day = d.getDate();
+          if (!dayMap[day]) dayMap[day] = { inc: 0, exp: 0 };
+          if (t.type === 'income') dayMap[day].inc += t.amount;
+          else dayMap[day].exp += t.amount;
+        }
+      });
+
+      const calCells = [];
+      for (let i = 0; i < firstDay; i++) calCells.push(`<div></div>`);
+      for (let d = 1; d <= daysInMonth; d++) {
+        const info = dayMap[d];
+        const expVal = info && info.exp ? Number(info.exp).toLocaleString('th-TH') : '0';
+        const incVal = info && info.inc ? Number(info.inc).toLocaleString('th-TH') : '0';
+        calCells.push(`
+          <div class="rounded-xl p-1 min-h-[52px] border text-[10px] flex flex-col justify-between" style="border-color: var(--border-soft); background: var(--bg-app);">
+            <span class="font-semibold opacity-75 text-right">${d}</span>
+            <div class="leading-tight text-center font-bold">
+              <div class="text-rose-500">${expVal}</div>
+              <div class="text-emerald-600">${incVal}</div>
+            </div>
+          </div>
+        `);
+      }
+
+      const recent = tx.slice().reverse().slice(0, 5);
+      const wallets = getWallets();
+
+      return `
+        <section class="app-card p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent-text);">✨ สรุปสัดส่วน</span>
+            <span class="text-[11px]" style="color: var(--text-muted);">แตะดูหมวดเด่น</span>
+          </div>
+          <div class="grid grid-cols-2 text-center mb-4">
+            <div>
+              <p class="text-xs font-medium" style="color: var(--text-muted);">${state.mode === 'business' ? 'ต้นทุน/รายจ่าย' : 'รายจ่าย'}</p>
+              <p class="text-xl font-bold text-rose-500">${fmt(exp)}</p>
+            </div>
+            <div>
+              <p class="text-xs font-medium" style="color: var(--text-muted);">${state.mode === 'business' ? 'ยอดขาย/รายรับ' : 'รายรับ'}</p>
+              <p class="text-xl font-bold" style="color: var(--accent-text);">${fmt(inc)}</p>
+            </div>
+          </div>
+
+          <div class="min-h-[170px] flex flex-wrap items-center justify-center gap-2.5 py-2">
+            ${cats.length === 0
+              ? `<p class="text-xs text-center" style="color: var(--text-muted);">ยังไม่มีรายการในหมวดนี้ กดปุ่ม + เพื่อเริ่มบันทึกได้เลย</p>`
+              : cats.map(([name, val], idx) => {
+                  const size = idx === 0 ? 'w-28 h-28 text-sm' : idx < 3 ? 'w-24 h-24 text-xs' : 'w-20 h-20 text-[11px]';
+                  const pct = totalCat > 0 ? Math.round((val / totalCat) * 100) : 0;
+                  const pal = bubblePalette[idx % bubblePalette.length];
+                  const icon = catIconMap[name] || '✨';
+                  return `
+                    <div class="${size} rounded-full flex flex-col items-center justify-center text-center p-2 border-2 shadow-sm"
+                      style="background: ${pal.bg}; border-color: ${pal.border}; color: ${pal.text};">
+                      <span class="text-lg leading-none mb-0.5">${icon}</span>
+                      <span class="font-bold truncate max-w-full">${name}</span>
+                      <span class="font-semibold">${fmt(val)}</span>
+                      <span class="text-[10px] opacity-80">${pct}%</span>
+                    </div>
+                  `;
+                }).join('')
+            }
+          </div>
+
+          ${state.mode === 'personal' ? `
+            <div class="flex justify-center gap-2 mt-3">
+              <button type="button" data-otype="expense" class="otype-btn px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer"
+                style="background:${state.overviewType === 'expense' ? 'var(--accent)' : 'var(--bg-soft)'}; color:${state.overviewType === 'expense' ? '#fff' : 'var(--text-main)'};">รายจ่าย</button>
+              <button type="button" data-otype="income" class="otype-btn px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer"
+                style="background:${state.overviewType === 'income' ? 'var(--accent)' : 'var(--bg-soft)'}; color:${state.overviewType === 'income' ? '#fff' : 'var(--text-main)'};">รายรับ</button>
+            </div>
+          ` : ''}
+        </section>
+
+        <section class="app-card p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm font-bold">กระเป๋าเงิน</h2>
+            <span class="text-xs font-bold" style="color: var(--accent-text);">รวม ${fmt(totalBal)}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mb-4">
+            ${wallets.slice(0, 3).map(w => `
+              <button type="button" data-quickwallet="${w.id}" class="quick-wallet-btn p-3 rounded-2xl border text-center cursor-pointer active:scale-95 transition" style="border-color: var(--border-soft); background: var(--bg-app);">
+                <div class="text-lg">${w.icon}</div>
+                <div class="text-[11px] font-semibold truncate">${w.name}</div>
+                <div class="text-xs font-bold mt-0.5">${fmt(balMap[w.id] || 0)}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-3 text-center gap-2 mb-3 pt-3 border-t" style="border-color: var(--border-soft);">
+            <div><p class="text-[11px]" style="color: var(--text-muted);">รายจ่ายรวม</p><p class="text-sm font-bold text-rose-500">${fmt(exp)}</p></div>
+            <div><p class="text-[11px]" style="color: var(--text-muted);">รายรับรวม</p><p class="text-sm font-bold" style="color: var(--accent-text);">${fmt(inc)}</p></div>
+            <div><p class="text-[11px]" style="color: var(--text-muted);">ยอดสุทธิ</p><p class="text-sm font-bold">${fmt(net)}</p></div>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold mb-1" style="color: var(--text-muted);">
+            <div>อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div>
+          </div>
+          <div class="grid grid-cols-7 gap-1">${calCells.join('')}</div>
+        </section>
+
+        <section class="app-card p-4">
+          <h2 class="text-sm font-bold mb-2.5">รายการที่บันทึกล่าสุด</h2>
+          ${recent.length === 0
+            ? `<p class="text-xs text-center py-4" style="color: var(--text-muted);">ยังไม่มีรายการ</p>`
+            : `<div class="space-y-2">
+                ${recent.map(t => {
+                  const w = wallets.find(x => x.id === t.walletId);
+                  return `<div class="flex items-center justify-between p-2.5 rounded-2xl border" style="border-color: var(--border-soft);">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold truncate">${t.note || t.category}</p>
+                      <p class="text-[10px]" style="color: var(--text-muted);">${t.category} · ${w ? w.name : ''} · ${t.date}</p>
+                    </div>
+                    <span class="text-xs font-bold shrink-0 ${t.type === 'income' ? 'text-emerald-600' : 'text-rose-500'}">${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}</span>
+                  </div>`;
+                }).join('')}
+              </div>`
+          }
+        </section>
+      `;
+    }
+
+    function renderReport() {
+      const tx = getModeTx();
+      const type = state.reportType || 'expense';
+      const inc = tx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const exp = tx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const byCat = {};
+      tx.filter(t => t.type === type).forEach(t => { byCat[t.category || 'อื่นๆ'] = (byCat[t.category || 'อื่นๆ'] || 0) + t.amount; });
+      const rows = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      const total = rows.reduce((s, [, v]) => s + v, 0);
+      const palette = ['#4EA8DE', '#F4729B', '#4CA67B', '#E0B22E', '#9B87F5', '#FB923C'];
+      let acc = 0;
+      const r = 56, c = 2 * Math.PI * r;
+      const circles = rows.map(([, val], i) => {
+        const frac = total > 0 ? val / total : 0;
+        const len = frac * c;
+        const dash = `${len} ${c - len}`;
+        const offset = -acc * c;
+        acc += frac;
+        return `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${palette[i % palette.length]}" stroke-width="22" stroke-dasharray="${dash}" stroke-dashoffset="${offset}" transform="rotate(-90 75 75)" />`;
+      }).join('');
+
+      return `
+        <section class="app-card p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">สรุปรายงาน</h2>
+            <div class="flex gap-1.5">
+              <button type="button" data-rtab="category" class="rtab-btn px-3 py-1 rounded-full text-xs font-bold cursor-pointer" style="background:${state.reportTab === 'category' ? 'var(--accent)' : 'var(--bg-soft)'}; color:${state.reportTab === 'category' ? '#fff' : 'var(--text-main)'};">หมวดหมู่</button>
+              <button type="button" data-rtab="compare" class="rtab-btn px-3 py-1 rounded-full text-xs font-bold cursor-pointer" style="background:${state.reportTab === 'compare' ? 'var(--accent)' : 'var(--bg-soft)'}; color:${state.reportTab === 'compare' ? '#fff' : 'var(--text-main)'};">เปรียบเทียบ</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 text-center border-y py-2.5" style="border-color: var(--border-soft);">
+            <div><p class="text-[11px]" style="color: var(--text-muted);">รายจ่าย</p><p class="text-base font-bold text-rose-500">${fmt(exp)}</p></div>
+            <div><p class="text-[11px]" style="color: var(--text-muted);">รายรับ</p><p class="text-base font-bold" style="color: var(--accent-text);">${fmt(inc)}</p></div>
+          </div>
+          ${state.reportTab === 'compare'
+            ? `<div class="space-y-2 text-xs">${rows.length === 0 ? `<p class="text-center py-4" style="color: var(--text-muted);">ยังไม่มีข้อมูล</p>` : rows.map(([k, v]) => `<div class="flex justify-between py-1.5 border-b" style="border-color: var(--border-soft);"><span>${k}</span><span class="font-bold">${fmt(v)}</span></div>`).join('')}</div>`
+            : `<div class="flex flex-col items-center">
+                <svg viewBox="0 0 150 150" class="w-40 h-40"><circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--bg-soft)" stroke-width="22" />${circles}</svg>
+                <div class="text-center -mt-28 mb-16 pointer-events-none"><p class="text-sm font-bold">${fmt(total)}</p><p class="text-[10px]" style="color: var(--text-muted);">${type === 'expense' ? 'รายจ่ายรวม' : 'รายรับรวม'}</p></div>
+                <div class="flex gap-2 mb-3">
+                  <button type="button" data-rtype="expense" class="rtype-btn px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer" style="background:${type === 'expense' ? 'var(--accent-soft)' : 'transparent'}; color:${type === 'expense' ? 'var(--accent-text)' : 'var(--text-muted)'};">รายจ่าย</button>
+                  <button type="button" data-rtype="income" class="rtype-btn px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer" style="background:${type === 'income' ? 'var(--accent-soft)' : 'transparent'}; color:${type === 'income' ? 'var(--accent-text)' : 'var(--text-muted)'};">รายรับ</button>
+                </div>
+                <div class="w-full space-y-1.5 text-xs">${rows.map(([k, v], i) => `<div class="flex items-center justify-between p-2 rounded-xl" style="background: var(--bg-app);"><span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full inline-block" style="background:${palette[i % palette.length]};"></span>${k}</span><span class="font-bold">${total > 0 ? Math.round((v / total) * 100) : 0}% · ${fmt(v)}</span></div>`).join('')}</div>
+              </div>`
+          }
+        </section>
+      `;
+    }
+
+    function renderBudget() {
+      const byCat = {};
+      getModeTx().filter(t => t.type === 'expense').forEach(t => { byCat[t.category || 'อื่นๆ'] = (byCat[t.category || 'อื่นๆ'] || 0) + t.amount; });
+      return `
+        <section class="app-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">งบประมาณรายหมวด</h2>
+            <button type="button" id="openBudgetModalBtn" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-white cursor-pointer" style="background: var(--accent);">+ ตั้งงบ</button>
+          </div>
+          ${Object.entries(state.budgets || {}).map(([cat, lim]) => {
+            const used = byCat[cat] || 0;
+            const pct = lim > 0 ? Math.min(100, Math.round((used / lim) * 100)) : 0;
+            return `<div class="p-3.5 rounded-2xl border space-y-1.5" style="border-color: var(--border-soft); background: var(--bg-app);">
+              <div class="flex justify-between text-xs font-bold"><span>${cat}</span><span>${fmt(used)} / ${fmt(lim)}</span></div>
+              <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: var(--bg-soft);"><div class="h-full rounded-full" style="width:${pct}%; background:${pct >= 90 ? '#E11D48' : 'var(--accent)'};"></div></div>
+            </div>`;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function renderPlan() {
+      const bills = state.plannedBills || [];
+      const total = bills.reduce((s, b) => s + (b.amount || 0), 0);
+      const paid = bills.filter(b => b.paid).reduce((s, b) => s + (b.amount || 0), 0);
+      return `
+        <section class="app-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">วางแผนค่าใช้จ่าย</h2>
+            <span class="text-xs font-bold" style="color: var(--accent-text);">จ่ายแล้ว ${fmt(paid)} / ${fmt(total)}</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="billNameInput" type="text" placeholder="เช่น ค่าเน็ต / ค่าหอ" class="flex-1 px-3 py-2 rounded-2xl border text-xs" style="border-color: var(--border-soft);" />
+            <input id="billAmtInput" type="number" min="1" placeholder="บาท" class="w-24 px-3 py-2 rounded-2xl border text-xs" style="border-color: var(--border-soft);" />
+            <button type="button" id="addBillBtn" class="px-3.5 py-2 rounded-2xl text-xs font-bold text-white cursor-pointer" style="background: var(--accent);">+</button>
+          </div>
+          ${bills.length === 0 ? `<p class="text-xs text-center py-4" style="color: var(--text-muted);">ยังไม่มีรายการที่ต้องจ่าย</p>` : bills.map(b => `
+            <button type="button" data-bill="${b.id}" class="toggle-bill w-full flex items-center justify-between p-3 rounded-2xl border text-xs cursor-pointer" style="border-color: var(--border-soft); background: var(--bg-app);">
+              <span class="font-bold ${b.paid ? 'line-through opacity-60' : ''}">${b.name}</span>
+              <span class="font-bold ${b.paid ? 'text-emerald-600' : 'text-rose-500'}">${b.paid ? '✓ ' : ''}${fmt(b.amount)}</span>
+            </button>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function renderNetWorth() {
+      const balMap = computeWalletBalances();
+      const wallets = getWallets();
+      const total = wallets.reduce((s, w) => s + (balMap[w.id] || 0), 0);
+      return `
+        <section class="app-card p-5 space-y-3">
+          <div class="flex items-center justify-between"><h2 class="text-base font-bold">ทรัพย์สินสุทธิ</h2><span class="text-base font-bold" style="color: var(--accent-text);">${fmt(total)}</span></div>
+          ${wallets.map(w => `<div class="flex items-center justify-between p-3.5 rounded-2xl border" style="border-color: var(--border-soft); background: var(--bg-app);"><span class="text-xs font-bold">${w.icon} ${w.name}</span><span class="text-xs font-bold">${fmt(balMap[w.id] || 0)}</span></div>`).join('')}
+        </section>
+      `;
+    }
+
+    function renderBusinessSummary() {
+      const tx = getModeTx();
+      const inc = tx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const exp = tx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const net = inc - exp;
+      const gpPct = inc > 0 ? Math.round(((inc - exp) / inc) * 100) : 0;
+      const shopSales = tx.filter(t => t.type === 'income' && t.walletId !== 'delivery').reduce((s, t) => s + t.amount, 0);
+      const deliverySales = tx.filter(t => t.type === 'income' && t.walletId === 'delivery').reduce((s, t) => s + t.amount, 0);
+      const gpRate = Math.min(80, Math.max(0, Number(state.bizGpPct ?? 30))) / 100;
+      const deliveryNetAfterGp = Math.round(deliverySales * (1 - gpRate));
+      const dailyCostAvg = Math.round(exp / 30);
+      const targetDailyProfit = Math.max(0, Number(state.bizTargetDailyProfit ?? 500));
+      const breakEvenDaily = dailyCostAvg + targetDailyProfit;
+
+      return `
+        <section class="app-card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="text-sm font-bold">สรุปบัญชีร้านค้า</h2>
+            <div class="flex gap-1.5">
+              ${[['all','ทั้งหมด'],['sales','ยอดขาย'],['cost','ต้นทุน']].map(([id, label]) => `<button type="button" data-wfilter="${id}" class="wfilter-btn px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer" style="background:${state.businessFilter === id ? 'var(--accent)' : 'var(--bg-soft)'}; color:${state.businessFilter === id ? '#fff' : 'var(--text-main)'};">${label}</button>`).join('')}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="p-3 rounded-2xl" style="background: var(--bg-app);"><p class="text-[11px]" style="color: var(--text-muted);">ยอดขายรวม</p><p class="text-base font-bold text-emerald-600">${fmt(inc)}</p></div>
+            <div class="p-3 rounded-2xl" style="background: var(--bg-app);"><p class="text-[11px]" style="color: var(--text-muted);">ต้นทุน/รายจ่าย</p><p class="text-base font-bold text-rose-500">${fmt(exp)}</p></div>
+            <div class="p-3 rounded-2xl" style="background: var(--bg-app);"><p class="text-[11px]" style="color: var(--text-muted);">กำไรสุทธิ</p><p class="text-base font-bold" style="color: var(--accent-text);">${fmt(net)}</p></div>
+            <div class="p-3 rounded-2xl" style="background: var(--bg-app);"><p class="text-[11px]" style="color: var(--text-muted);">อัตรากำไรขั้นต้น (%GP)</p><p class="text-base font-bold">${gpPct}%</p></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+            <div class="p-2.5 rounded-2xl border" style="border-color: var(--border-soft);"><p class="text-[10px]" style="color: var(--text-muted);">หน้าร้าน</p><p class="font-bold text-emerald-600">${fmt(shopSales)}</p></div>
+            <div class="p-2.5 rounded-2xl border" style="border-color: var(--border-soft);"><p class="text-[10px]" style="color: var(--text-muted);">เดลิเวอรี่ (หัก GP ${state.bizGpPct ?? 30}%)</p><p class="font-bold" style="color: var(--accent-text);">${fmt(deliveryNetAfterGp)}</p></div>
+          </div>
+          <div class="p-3 rounded-2xl flex items-center justify-between gap-2 text-xs" style="background: var(--accent-soft); color: var(--accent-text);">
+            <div><p class="font-bold">เป้าขายต่อวันให้ไม่ขาดทุน</p><p class="text-[10px] opacity-80">ต้นทุนเฉลี่ย/วัน ${fmt(dailyCostAvg)} + เป้ากำไร ${fmt(targetDailyProfit)}</p></div>
+            <p class="text-base font-bold shrink-0">${fmt(breakEvenDaily)}</p>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderVat() {
+      const tx = getModeTx();
+      const inc = tx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const exp = tx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const outputVat = Math.round(inc * 0.07);
+      const inputVat = Math.round(exp * 0.07);
+      return `
+        <section class="app-card p-5 space-y-4">
+          <h2 class="text-base font-bold">VAT 7% ประมาณการ (แยกจากภาษีเงินได้)</h2>
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="p-3 rounded-2xl" style="background: var(--bg-app);"><p class="text-[11px]" style="color: var(--text-muted);">VAT ขาย (7%)</p><p class="text-base font-bold text-emerald-600">${fmt(outputVat)}</p></div>
+            <div class="p-3 rounded-2xl" style="background: var(--bg-app);"><p class="text-[11px]" style="color: var(--text-muted);">VAT ซื้อ (7%)</p><p class="text-base font-bold text-rose-500">${fmt(inputVat)}</p></div>
+          </div>
+          <div class="p-3.5 rounded-2xl flex items-center justify-between text-xs" style="background: var(--accent-soft); color: var(--accent-text);">
+            <span class="font-bold">ส่วนต่าง VAT สุทธิ</span><span class="text-base font-bold">${fmt(outputVat - inputVat)}</span>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTax() {
+      const tx = getModeTx();
+      const inc = tx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const exp = tx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const salaryExpDed = Math.min(100000, Math.round(inc * 0.5));
+      const beforeDed = Math.max(0, inc - salaryExpDed);
+      const personalDed = Number(state.deduction ?? 60000);
+      const extraDed = Number(state.extraDeduction ?? 0);
+      const withheld = Number(state.withheldTax ?? 0);
+      const netIncome = Math.max(0, beforeDed - personalDed - extraDed);
+
+      // คำนวณภาษีเงินได้บุคคลธรรมดาแบบขั้นบันได (0% - 35%)
+      const brackets = [
+        { min: 0, max: 150000, rate: 0, label: '0 - 150,000' },
+        { min: 150000, max: 300000, rate: 0.05, label: '150,000 - 300,000' },
+        { min: 300000, max: 500000, rate: 0.10, label: '300,000 - 500,000' },
+        { min: 500000, max: 750000, rate: 0.15, label: '500,000 - 750,000' },
+        { min: 750000, max: 1000000, rate: 0.20, label: '750,000 - 1,000,000' },
+        { min: 1000000, max: 2000000, rate: 0.25, label: '1,000,000 - 2,000,000' },
+        { min: 2000000, max: 5000000, rate: 0.30, label: '2,000,000 - 5,000,000' },
+        { min: 5000000, max: Infinity, rate: 0.35, label: 'เกิน 5,000,000' },
+      ];
+
+      let totalTax = 0;
+      let currentBracketIdx = 0;
+      const rows = brackets.map((b, idx) => {
+        const taxableInBracket = Math.max(0, Math.min(netIncome, b.max) - b.min);
+        const taxInBracket = Math.round(taxableInBracket * b.rate);
+        totalTax += taxInBracket;
+        if (netIncome > b.min) currentBracketIdx = idx;
+        return { ...b, taxableInBracket, taxInBracket, pctLabel: Math.round(b.rate * 100) + '%' };
+      });
+
+      const currentRatePct = Math.round(brackets[currentBracketIdx].rate * 100);
+      const avgRate = inc > 0 ? ((totalTax / inc) * 100).toFixed(1) : '0.0';
+      const nextBracket = brackets[currentBracketIdx + 1];
+      const toNext = nextBracket ? Math.max(0, nextBracket.min - netIncome) : 0;
+      const taxToPay = Math.max(0, totalTax - withheld);
+
+      return `
+        <section class="app-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">ประมาณการภาษีปี ${new Date().getFullYear() + 543}</h2>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent-text);">ขั้นบันได 0–35%</span>
+          </div>
+          <p class="text-[11px] p-2.5 rounded-2xl border leading-relaxed" style="background: var(--bg-app); border-color: var(--border-soft); color: var(--text-muted);">
+            ℹ️ ข้อมูลหน้านี้เป็นเพียงการประมาณการเบื้องต้นจากข้อมูลในแอปและค่าลดหย่อนที่กรอกเพิ่ม ผลลัพธ์อาจไม่ตรงกับการยื่นจริง กรุณาตรวจสอบและยื่นภาษีกับกรมสรรพากรด้วยตัวเอง
+          </p>
+
+          <!-- สรุปฐานรายได้ทั้งปี -->
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-3 rounded-2xl border" style="background: #F0FDF4; border-color: #BBF7D0;">
+              <p class="text-[10px]" style="color: var(--text-muted);">รายรับรวม</p>
+              <p class="font-bold text-emerald-700">${fmt(inc)}</p>
+            </div>
+            <div class="p-3 rounded-2xl border" style="background: #FFF1F2; border-color: #FECDD3;">
+              <p class="text-[10px]" style="color: var(--text-muted);">รายจ่ายรวม (บันทึกในแอป)</p>
+              <p class="font-bold text-rose-600">${fmt(exp)}</p>
+            </div>
+            <div class="p-3 rounded-2xl" style="background: var(--bg-app);">
+              <p class="text-[10px]" style="color: var(--text-muted);">หักค่าใช้จ่าย (สูงสุด 1 แสน)</p>
+              <p class="font-bold">${fmt(salaryExpDed)}</p>
+            </div>
+            <div class="p-3 rounded-2xl" style="background: var(--bg-app);">
+              <p class="text-[10px]" style="color: var(--text-muted);">ก่อนหักลดหย่อน</p>
+              <p class="font-bold">${fmt(beforeDed)}</p>
+            </div>
+          </div>
+
+          <!-- ช่องกรอกค่าลดหย่อน -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <label class="block text-[10px] mb-1" style="color: var(--text-muted);">ลดหย่อนส่วนตัว (บาท)</label>
+              <input id="deductionInput" type="number" min="0" value="${personalDed}" class="w-full px-3 py-2 rounded-2xl border text-xs font-bold" style="border-color: var(--border-soft);" />
+            </div>
+            <div>
+              <label class="block text-[10px] mb-1" style="color: var(--text-muted);">ลดหย่อนที่กรอกเพิ่ม (ประกัน/กองทุน)</label>
+              <input id="extraDeductionInput" type="number" min="0" value="${extraDed}" class="w-full px-3 py-2 rounded-2xl border text-xs font-bold" style="border-color: var(--border-soft);" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-[10px] mb-1" style="color: var(--text-muted);">ภาษีที่จ่าย / ถูกหัก ณ ที่จ่ายไว้แล้ว (บาท)</label>
+              <input id="withheldTaxInput" type="number" min="0" value="${withheld}" class="w-full px-3 py-2 rounded-2xl border text-xs font-bold" style="border-color: var(--border-soft);" />
+            </div>
+          </div>
+        </section>
+
+        <!-- การ์ดภาษีที่คาดว่าจะต้องจ่าย + กราฟขั้นบันได -->
+        <section class="app-card p-4 space-y-3">
+          <div>
+            <p class="text-xs font-semibold" style="color: var(--text-muted);">ภาษีที่คาดว่าจะต้องจ่าย</p>
+            <p class="text-2xl font-bold text-rose-500">${fmt(taxToPay)}</p>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="p-2.5 rounded-2xl" style="background: var(--bg-app);">
+              <p class="text-[10px]" style="color: var(--text-muted);">เงินได้สุทธิ</p>
+              <p class="font-bold">${fmt(netIncome)}</p>
+            </div>
+            <div class="p-2.5 rounded-2xl" style="background: var(--bg-app);">
+              <p class="text-[10px]" style="color: var(--text-muted);">อัตราเฉลี่ย</p>
+              <p class="font-bold">${avgRate}%</p>
+            </div>
+            <div class="p-2.5 rounded-2xl" style="background: var(--accent-soft); color: var(--accent-text);">
+              <p class="text-[10px]">ขั้นภาษีปัจจุบัน</p>
+              <p class="font-bold">${currentRatePct}%</p>
+            </div>
+          </div>
+
+          <!-- กราฟแท่งขั้นบันได -->
+          <div class="pt-4 pb-1">
+            <div class="grid grid-cols-8 gap-1 items-end h-24">
+              ${rows.map((r, i) => {
+                const hPct = 18 + i * 11;
+                const isCur = i === currentBracketIdx;
+                const isPassed = i < currentBracketIdx;
+                const bg = isCur ? 'var(--accent)' : isPassed ? '#6EE7B7' : '#EFEFEF';
+                return `
+                  <div class="flex flex-col items-center justify-end h-full relative">
+                    ${isCur && totalTax > 0 ? `<span class="absolute -top-6 whitespace-nowrap text-[9px] font-bold px-1.5 py-0.5 rounded-full text-white shadow" style="background: var(--accent-dark);">มาถึงขั้นนี้</span>` : ''}
+                    <span class="text-[9px] font-bold mb-0.5" style="color:${isCur ? 'var(--accent-text)' : 'var(--text-muted)'};">${r.pctLabel}</span>
+                    <div class="w-full rounded-t-lg transition-all" style="height:${hPct}%; background:${bg};"></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-2xl border" style="border-color: var(--border-soft); background: var(--bg-app);">
+              <p class="text-[10px]" style="color: var(--text-muted);">ขั้นถัดไป</p>
+              <p class="font-bold">${nextBracket ? Math.round(nextBracket.rate * 100) + '%' : 'สูงสุดแล้ว (35%)'}</p>
+            </div>
+            <div class="p-2.5 rounded-2xl border" style="border-color: var(--border-soft); background: var(--bg-app);">
+              <p class="text-[10px]" style="color: var(--text-muted);">อีกเท่าไหร่จะขึ้นขั้น</p>
+              <p class="font-bold">${nextBracket ? fmt(toNext) : '-'}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ตารางรายละเอียดภาษีแต่ละขั้น -->
+        <section class="app-card p-4 space-y-2">
+          <h3 class="text-sm font-bold mb-1">รายละเอียดภาษีแต่ละขั้น</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[11px] text-left border-collapse">
+              <thead>
+                <tr class="border-b" style="border-color: var(--border-soft); color: var(--text-muted);">
+                  <th class="py-1.5 font-semibold">ช่วงเงินได้สุทธิ</th>
+                  <th class="py-1.5 font-semibold text-center">อัตรา</th>
+                  <th class="py-1.5 font-semibold text-right">ฐานในช่วง</th>
+                  <th class="py-1.5 font-semibold text-right">ภาษี</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((r, i) => `
+                  <tr class="border-b last:border-b-0 ${i === currentBracketIdx ? 'font-bold' : ''}" style="border-color: var(--border-soft); background:${i === currentBracketIdx ? 'var(--accent-soft)' : 'transparent'};">
+                    <td class="py-2 pl-1">${r.label}</td>
+                    <td class="py-2 text-center">${r.pctLabel}</td>
+                    <td class="py-2 text-right">${Number(r.taxableInBracket).toLocaleString('th-TH')}</td>
+                    <td class="py-2 pr-1 text-right">${Number(r.taxInBracket).toLocaleString('th-TH')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderWallets() {
+      const balMap = computeWalletBalances();
+      const tab = state.walletTab || 'all';
+      const filtered = getWallets().filter(w => {
+        if (tab === 'all') return true;
+        if (tab === 'cash') return w.id === 'cash' || w.id === 'drawer';
+        if (tab === 'bank') return w.id === 'bank' || w.id === 'shop_bank';
+        if (tab === 'save') return w.id === 'save' || w.id === 'raw_fund';
+        return true;
+      });
+      return `
+        <section class="app-card p-5 space-y-3">
+          <h2 class="text-base font-bold">กระเป๋าเงิน (${state.mode === 'business' ? 'โหมดธุรกิจ' : 'โหมดบุคคล'})</h2>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${[['all','ทั้งหมด'],['cash','เงินสด'],['bank','บัญชีธนาคาร'],['save','เงินออม']].map(([id, label]) => `<button type="button" data-wtab="${id}" class="wtab-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer" style="background:${tab === id ? 'var(--accent)' : 'var(--bg-soft)'}; color:${tab === id ? '#fff' : 'var(--text-main)'};">${label}</button>`).join('')}
+          </div>
+          ${filtered.map(w => `
+            <button type="button" data-quickwallet="${w.id}" class="quick-wallet-btn w-full flex items-center justify-between p-4 rounded-2xl border cursor-pointer active:scale-[0.99] transition" style="background: var(--bg-app); border-color: var(--border-soft);">
+              <div class="flex items-center gap-2.5"><span class="text-2xl">${w.icon}</span><span class="text-sm font-semibold">${w.name}</span></div>
+              <div class="text-right"><div class="text-base font-bold">${fmt(balMap[w.id] || 0)}</div><div class="text-[10px]" style="color: var(--accent-text);">+ บันทึกรายการ</div></div>
+            </button>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function renderInventory() {
+      const gpRate = Math.min(80, Math.max(0, Number(state.bizGpPct ?? 30))) / 100;
+      const products = state.bizProducts || [];
+      return `
+        <section class="app-card p-5 space-y-3">
+          <h2 class="text-base font-bold">คลังวัตถุดิบ (โหมดธุรกิจ)</h2>
+          <div class="flex gap-2">
+            <input id="invNameInput" type="text" placeholder="ชื่อวัตถุดิบ" class="flex-1 px-3 py-2 rounded-2xl border text-xs" style="border-color: var(--border-soft);" />
+            <input id="invQtyInput" type="text" placeholder="เช่น 5 กก." class="w-24 px-3 py-2 rounded-2xl border text-xs" style="border-color: var(--border-soft);" />
+            <button type="button" id="addInvBtn" class="px-3.5 py-2 rounded-2xl text-xs font-bold text-white cursor-pointer" style="background: var(--accent);">เพิ่ม</button>
+          </div>
+          ${state.inventory.map(item => `<div class="flex items-center justify-between p-3.5 rounded-2xl border" style="border-color: var(--border-soft);"><div><p class="text-sm font-bold">${item.name}</p><p class="text-xs" style="color: var(--text-muted);">คงเหลือ: ${item.qty}</p></div><span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background: var(--bg-soft);">${item.status}</span></div>`).join('')}
+        </section>
+        <section class="app-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">ต้นทุนเมนู & กำไรหน้าร้าน / เดลิเวอรี่</h2>
+            <label class="text-[11px] flex items-center gap-1" style="color: var(--text-muted);">GP% <input id="bizGpInput" type="number" min="0" max="80" value="${state.bizGpPct ?? 30}" class="w-14 px-2 py-1 rounded-xl border text-xs text-center" style="border-color: var(--border-soft);" /></label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="prodNameInput" type="text" placeholder="ชื่อเมนู" class="col-span-2 px-3 py-2 rounded-2xl border text-xs" style="border-color: var(--border-soft);" />
+            <input id="prodShopInput" type="number" min="0" placeholder="ราคาหน้าร้าน" class="px-3 py-2 rounded-2xl border text-xs" style="border-color: var(--border-soft);" />
+            <input id="prodDelInput" type="number" min="0" placeholder="ราคาเดลิเวอรี่" class="px-3 py-2 rounded-2xl border text-xs" style="border-color: var(--border-soft);" />
+            <input id="prodCostInput" type="number" min="0" placeholder="ต้นทุน/แก้ว" class="px-3 py-2 rounded-2xl border text-xs" style="border-color: var(--border-soft);" />
+            <button type="button" id="addProdBtn" class="px-3 py-2 rounded-2xl text-xs font-bold text-white cursor-pointer" style="background: var(--accent);">+ เพิ่มเมนู</button>
+          </div>
+          <div class="space-y-2">
+            ${products.map(p => {
+              const shopProfit = (p.shopPrice || 0) - (p.cost || 0);
+              const delProfit = Math.round((p.deliveryPrice || 0) * (1 - gpRate) - (p.cost || 0));
+              return `<div class="p-3 rounded-2xl border text-xs space-y-1" style="border-color: var(--border-soft); background: var(--bg-app);"><div class="flex justify-between font-bold"><span>${p.name}</span><span>ต้นทุน ${fmt(p.cost)}</span></div><div class="flex justify-between text-[11px]"><span class="text-emerald-600">หน้าร้าน ${fmt(p.shopPrice)} (กำไร ${fmt(shopProfit)})</span><span style="color: var(--accent-text);">เดลิเวอรี่ ${fmt(p.deliveryPrice)} (กำไร ${fmt(delProfit)})</span></div></div>`;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderMenu() {
+      return `
+        <section class="app-card p-5 space-y-4">
+          <div class="flex items-center justify-between"><h2 class="text-base font-bold">ทางลัดด่วน</h2><span class="text-[11px]" style="color: var(--text-muted);">สแกน · ภาษี · กระเป๋า · ธีม</span></div>
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <button type="button" id="quickScanBtn" class="p-3 rounded-2xl border flex flex-col items-center gap-1.5 cursor-pointer" style="border-color: var(--border-soft);"><span class="text-2xl">🧾</span><span class="text-[11px] font-semibold">สแกนใบเสร็จ</span></button>
+            <button type="button" id="quickTaxBtn" class="p-3 rounded-2xl border flex flex-col items-center gap-1.5 cursor-pointer" style="border-color: var(--border-soft);"><span class="text-2xl">🧮</span><span class="text-[11px] font-semibold">ภาษี 0–35%</span></button>
+            <button type="button" id="quickWalletBtn" class="p-3 rounded-2xl border flex flex-col items-center gap-1.5 cursor-pointer" style="border-color: var(--border-soft);"><span class="text-2xl">👛</span><span class="text-[11px] font-semibold">กระเป๋าเงิน</span></button>
+            <button type="button" id="quickThemeBtn" class="p-3 rounded-2xl border flex flex-col items-center gap-1.5 cursor-pointer" style="border-color: var(--border-soft);"><span class="text-2xl">🎨</span><span class="text-[11px] font-semibold">ธีม/ตั้งค่า</span></button>
+          </div>
+        </section>
+        <section class="app-card p-5 space-y-4">
+          <h2 class="text-base font-bold">ธีมพาสเทล & การแสดงผล</h2>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-theme="sky" class="theme-btn px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer" style="background:#D6ECFA; color:#1B6291;">ฟ้าพาสเทล</button>
+            <button type="button" data-theme="pink" class="theme-btn px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer" style="background:#FFE4EC; color:#B83863;">ชมพูอุ่นใจ</button>
+            <button type="button" data-theme="matcha" class="theme-btn px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer" style="background:#D9EFE2; color:#256647;">เขียวมัทฉะ</button>
+            <button type="button" data-theme="butter" class="theme-btn px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer" style="background:#FCF0C2; color:#8F6A08;">เหลืองบัตเตอร์</button>
+          </div>
+          <label class="flex items-center justify-between text-sm font-semibold cursor-pointer"><span>ลดแอนิเมชัน (Reduce Motion)</span><input id="reduceMotionCheck" type="checkbox" ${state.reduceMotion ? 'checked' : ''} class="w-5 h-5" /></label>
+          <div class="flex gap-2 pt-1">
+            <button type="button" id="exportJsonBtn" class="px-4 py-2 rounded-full text-xs font-bold cursor-pointer" style="background: var(--accent-soft); color: var(--accent-text);">ส่งออก JSON</button>
+            <button type="button" id="resetZeroBtn" class="px-4 py-2 rounded-full text-xs font-bold cursor-pointer" style="background: var(--bg-soft); color: var(--text-main);">รีเซ็ตเป็น 0</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function render() {
+      applyTheme();
+      renderHeaderAndTabs();
+      const main = document.getElementById('mainContent');
+      const sub = state.subTab[state.mode];
+
+      if (state.nav === 'tx') main.innerHTML = renderTransactions();
+      else if (state.nav === 'wallets') main.innerHTML = renderWallets();
+      else if (state.nav === 'menu') main.innerHTML = renderMenu();
+      else if (state.mode === 'business' && sub === 'summary') main.innerHTML = renderBusinessSummary();
+      else if (state.mode === 'business' && sub === 'tx') main.innerHTML = renderTransactions();
+      else if (state.mode === 'business' && sub === 'inventory') main.innerHTML = renderInventory();
+      else if (state.mode === 'business' && sub === 'gp') main.innerHTML = renderTax();
+      else if (state.mode === 'business' && sub === 'vat') main.innerHTML = renderVat();
+      else if (state.mode === 'personal' && sub === 'budget') main.innerHTML = renderBudget();
+      else if (state.mode === 'personal' && sub === 'tax') main.innerHTML = renderTax();
+      else if (state.mode === 'personal' && sub === 'report') main.innerHTML = renderReport();
+      else if (state.mode === 'personal' && sub === 'plan') main.innerHTML = renderPlan();
+      else if (state.mode === 'personal' && sub === 'networth') main.innerHTML = renderNetWorth();
+      else main.innerHTML = renderOverview();
+
+      bindDynamicEvents();
+    }
+
+    function bindDynamicEvents() {
+      document.querySelectorAll('.otype-btn').forEach(b => b.addEventListener('click', () => { state.overviewType = b.dataset.otype; render(); }));
+      document.querySelectorAll('.del-tx').forEach(b => b.addEventListener('click', () => {
+        state.transactions = state.transactions.filter(t => t.id !== b.dataset.deltx);
+        saveState(); render(); toast('ลบรายการแล้ว');
+      }));
+      const openBudgetBtn = document.getElementById('openBudgetModalBtn');
+      if (openBudgetBtn) openBudgetBtn.addEventListener('click', () => {
+        const modal = document.getElementById('budgetModal');
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+      });
+      const searchEl = document.getElementById('txSearchInput');
+      if (searchEl) searchEl.addEventListener('input', () => { state.txSearch = searchEl.value; render(); });
+      const wSel = document.getElementById('txWalletSelect');
+      if (wSel) wSel.addEventListener('change', () => { state.txFilterWallet = wSel.value; render(); });
+      const cSel = document.getElementById('txCatSelect');
+      if (cSel) cSel.addEventListener('change', () => { state.txFilterCat = cSel.value; render(); });
+      document.querySelectorAll('.rtab-btn').forEach(b => b.addEventListener('click', () => { state.reportTab = b.dataset.rtab; render(); }));
+      document.querySelectorAll('.rtype-btn').forEach(b => b.addEventListener('click', () => { state.reportType = b.dataset.rtype; render(); }));
+      document.querySelectorAll('.wtab-btn').forEach(b => b.addEventListener('click', () => { state.walletTab = b.dataset.wtab; render(); }));
+      const addBillBtn = document.getElementById('addBillBtn');
+      if (addBillBtn) addBillBtn.addEventListener('click', () => {
+        const name = (document.getElementById('billNameInput').value || '').trim();
+        const amount = Number(document.getElementById('billAmtInput').value);
+        if (!name || !Number.isFinite(amount) || amount <= 0) return toast('กรอกชื่อบิลและจำนวนเงิน');
+        state.plannedBills.push({ id: 'b-' + Date.now(), name, amount, paid: false });
+        saveState(); render(); toast('เพิ่มรายการที่ต้องจ่ายแล้ว');
+      });
+      document.querySelectorAll('.toggle-bill').forEach(b => b.addEventListener('click', () => {
+        const item = state.plannedBills.find(x => x.id === b.dataset.bill);
+        if (item) { item.paid = !item.paid; saveState(); render(); }
+      }));
+      document.querySelectorAll('.wfilter-btn').forEach(b => b.addEventListener('click', () => { state.businessFilter = b.dataset.wfilter; saveState(); render(); }));
+      document.querySelectorAll('.quick-wallet-btn').forEach(b => b.addEventListener('click', () => openSheet('expense', b.dataset.quickwallet, true)));
+      const addInvBtn = document.getElementById('addInvBtn');
+      if (addInvBtn) addInvBtn.addEventListener('click', () => {
+        const name = (document.getElementById('invNameInput').value || '').trim();
+        const qty = (document.getElementById('invQtyInput').value || '').trim() || '1 ชิ้น';
+        if (!name) return toast('กรอกชื่อวัตถุดิบ');
+        state.inventory.unshift({ name, qty, status: 'พร้อมใช้' });
+        saveState(); render(); toast('เพิ่มวัตถุดิบแล้ว');
+      });
+      const bizGpInput = document.getElementById('bizGpInput');
+      if (bizGpInput) bizGpInput.addEventListener('change', () => {
+        state.bizGpPct = Math.min(80, Math.max(0, Number(bizGpInput.value) || 0));
+        saveState(); render();
+      });
+      const addProdBtn = document.getElementById('addProdBtn');
+      if (addProdBtn) addProdBtn.addEventListener('click', () => {
+        const name = (document.getElementById('prodNameInput').value || '').trim();
+        if (!name) return toast('กรอกชื่อเมนู');
+        state.bizProducts.unshift({
+          name,
+          shopPrice: Number(document.getElementById('prodShopInput').value) || 0,
+          deliveryPrice: Number(document.getElementById('prodDelInput').value) || 0,
+          cost: Number(document.getElementById('prodCostInput').value) || 0,
+        });
+        saveState(); render(); toast('เพิ่มเมนูแล้ว');
+      });
+      const dedInput = document.getElementById('deductionInput');
+      if (dedInput) dedInput.addEventListener('change', () => { state.deduction = Math.max(0, Number(dedInput.value) || 0); saveState(); render(); });
+      const extraDedInput = document.getElementById('extraDeductionInput');
+      if (extraDedInput) extraDedInput.addEventListener('change', () => { state.extraDeduction = Math.max(0, Number(extraDedInput.value) || 0); saveState(); render(); });
+      const withheldInput = document.getElementById('withheldTaxInput');
+      if (withheldInput) withheldInput.addEventListener('change', () => { state.withheldTax = Math.max(0, Number(withheldInput.value) || 0); saveState(); render(); });
+      const exportBtn = document.getElementById('exportJsonBtn');
+      if (exportBtn) exportBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `ounjai-pod-${state.mode}.json`; a.click();
+        URL.revokeObjectURL(url); toast('ส่งออก JSON แล้ว');
+      });
+      const resetBtn = document.getElementById('resetZeroBtn');
+      if (resetBtn) resetBtn.addEventListener('click', () => {
+        state.transactions = []; state.budgets = { 'อาหาร': 0, 'กาแฟ': 0, 'เดินทาง': 0 };
+        saveState(); render(); toast('รีเซ็ตเป็น 0 เรียบร้อย');
+      });
+      const qScan = document.getElementById('quickScanBtn');
+      if (qScan) qScan.addEventListener('click', () => openSheet('expense'));
+      const qTax = document.getElementById('quickTaxBtn');
+      if (qTax) qTax.addEventListener('click', () => { state.mode = 'personal'; state.nav = 'overview'; state.subTab.personal = 'tax'; saveState(); render(); });
+      const qWallet = document.getElementById('quickWalletBtn');
+      if (qWallet) qWallet.addEventListener('click', () => { state.nav = 'wallets'; saveState(); render(); });
+      const qTheme = document.getElementById('quickThemeBtn');
+      if (qTheme) qTheme.addEventListener('click', () => {
+        const order = ['sky', 'pink', 'matcha', 'butter'];
+        state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
+        saveState(); render(); toast('สลับธีมพาสเทลแล้ว');
+      });
+    }
+
+    function openSheet(defaultType = 'expense', lockedWalletId = null, lockWallet = false) {
+      const wallets = getWallets();
+      state.sheet.type = defaultType;
+      state.sheet.walletId = lockedWalletId || wallets[0]?.id || null;
+      state.sheet.lockedWallet = !!lockWallet;
+      state.sheet.category = getActiveCategories(defaultType)[0].name;
+      multiDraftItems = [];
+      document.getElementById('sheetAmount').value = '';
+      document.getElementById('sheetNote').value = '';
+      document.getElementById('sheetDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('sheetWalletBox').classList.add('hidden');
+      document.getElementById('sheetError').classList.add('hidden');
+      renderSheetControls();
+      renderMultiList();
+      document.getElementById('addSheetBackdrop').classList.remove('hidden');
+    }
+
+    function evalExpr(expr) {
+      const clean = String(expr || '').replace(/[^0-9+\-*/.]/g, '');
+      if (!clean) return 0;
+      const val = Function('"use strict"; return (' + clean + ')')();
+      return Number.isFinite(val) ? Math.max(0, Math.round(val * 100) / 100) : 0;
+    }
+
+    function renderMultiList() {
+      const box = document.getElementById('multiItemsList');
+      if (!box) return;
+      if (multiDraftItems.length === 0) {
+        box.innerHTML = `<p class="text-[11px] text-center py-2" style="color: var(--text-muted);">ยังไม่มีรายการย่อย</p>`;
+        return;
+      }
+      box.innerHTML = multiDraftItems.map((it, idx) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl border text-xs" style="border-color: var(--border-soft);">
+          <span>${it.note}</span>
+          <div class="flex items-center gap-2">
+            <span class="font-bold">${fmt(it.amount)}</span>
+            <button type="button" data-rm="${idx}" class="rm-multi text-[10px] px-1.5 py-0.5 rounded-full cursor-pointer" style="background: var(--bg-soft);">ลบ</button>
+          </div>
+        </div>
+      `).join('');
+      box.querySelectorAll('.rm-multi').forEach(btn => btn.addEventListener('click', () => {
+        multiDraftItems.splice(Number(btn.dataset.rm), 1);
+        renderMultiList();
+      }));
+    }
+
+    function renderSheetControls() {
+      const types = [
+        { id: 'expense', label: 'รายจ่าย', activeBg: '#E11D48' },
+        { id: 'income', label: 'รายรับ', activeBg: '#10B981' },
+        { id: 'multi', label: 'หลายรายการ', activeBg: 'var(--accent)' },
+      ];
+      const tabsEl = document.getElementById('sheetTypeTabs');
+      tabsEl.innerHTML = types.map(t => `<button type="button" data-stype="${t.id}" class="stype-btn px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer" style="background:${state.sheet.type === t.id ? t.activeBg : 'var(--bg-soft)'}; color:${state.sheet.type === t.id ? '#FFFFFF' : 'var(--text-main)'};">${t.label}</button>`).join('');
+      tabsEl.querySelectorAll('.stype-btn').forEach(b => b.addEventListener('click', () => {
+        state.sheet.type = b.dataset.stype;
+        if (state.sheet.type === 'income' || state.sheet.type === 'expense') {
+          state.sheet.category = getActiveCategories(state.sheet.type)[0].name;
+        }
+        renderSheetControls();
+      }));
+
+      const balMap = computeWalletBalances();
+      const wallets = getWallets();
+      const curWallet = wallets.find(w => w.id === state.sheet.walletId) || wallets[0];
+      const toggleBtn = document.getElementById('toggleWalletPickerBtn');
+      if (curWallet) {
+        document.getElementById('sheetCurrentWalletIcon').textContent = curWallet.icon;
+        document.getElementById('sheetCurrentWalletName').textContent = curWallet.name;
+        document.getElementById('sheetCurrentWalletBal').textContent = fmt(balMap[curWallet.id] || 0);
+      }
+      if (toggleBtn) {
+        toggleBtn.textContent = state.sheet.lockedWallet ? 'ล็อกกระเป๋าอยู่' : 'เปลี่ยนกระเป๋า';
+        toggleBtn.disabled = !!state.sheet.lockedWallet;
+      }
+
+      const gridEl = document.getElementById('sheetWalletGrid');
+      gridEl.innerHTML = wallets.map(w => `<button type="button" data-wid="${w.id}" class="wchoice-btn p-2 rounded-2xl border text-center cursor-pointer" style="background:${state.sheet.walletId === w.id ? 'var(--accent-soft)' : '#FFFFFF'}; border-color:${state.sheet.walletId === w.id ? 'var(--accent)' : 'var(--border-soft)'};"><div class="text-lg">${w.icon}</div><div class="text-[10px] font-semibold truncate mt-0.5">${w.name}</div><div class="text-[10px]" style="color: var(--text-muted);">${fmt(balMap[w.id] || 0)}</div></button>`).join('');
+      gridEl.querySelectorAll('.wchoice-btn').forEach(b => b.addEventListener('click', () => {
+        state.sheet.walletId = b.dataset.wid;
+        document.getElementById('sheetWalletBox').classList.add('hidden');
+        renderSheetControls();
+      }));
+
+      const isMulti = state.sheet.type === 'multi';
+      document.getElementById('singleEntryBox').classList.toggle('hidden', isMulti);
+      document.getElementById('multiEntryBox').classList.toggle('hidden', !isMulti);
+
+      const cats = getActiveCategories(state.sheet.type);
+      if (!cats.some(c => c.name === state.sheet.category)) state.sheet.category = cats[0].name;
+      document.getElementById('sheetSelectedCatLabel').textContent = state.sheet.category;
+      const catGrid = document.getElementById('sheetCategoryGrid');
+      catGrid.innerHTML = cats.map(c => `<button type="button" data-cat="${c.name}" class="cat-btn p-2 rounded-2xl border text-center cursor-pointer" style="background:${state.sheet.category === c.name ? 'var(--accent-soft)' : '#FFFFFF'}; border-color:${state.sheet.category === c.name ? 'var(--accent)' : 'var(--border-soft)'};"><div class="text-lg leading-none">${c.icon}</div><div class="text-[10px] font-semibold leading-tight mt-1 line-clamp-2">${c.name}</div></button>`).join('');
+      catGrid.querySelectorAll('.cat-btn').forEach(b => b.addEventListener('click', () => { state.sheet.category = b.dataset.cat; renderSheetControls(); }));
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => { state.mode = b.dataset.mode; state.businessFilter = 'all'; saveState(); render(); }));
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => { state.nav = b.dataset.nav; if (state.nav === 'overview') state.subTab[state.mode] = 'overview'; saveState(); render(); }));
+    document.getElementById('openAddSheetBtn').addEventListener('click', () => openSheet('expense'));
+    document.getElementById('closeAddSheetBtn').addEventListener('click', () => document.getElementById('addSheetBackdrop').classList.add('hidden'));
+    document.getElementById('toggleWalletPickerBtn').addEventListener('click', () => document.getElementById('sheetWalletBox').classList.toggle('hidden'));
+    document.querySelectorAll('#sheetKeypad .key-btn').forEach(btn => btn.addEventListener('click', () => {
+      const key = btn.dataset.key, amtInput = document.getElementById('sheetAmount');
+      if (key === 'C') amtInput.value = '';
+      else if (key === 'BACK') amtInput.value = amtInput.value.slice(0, -1);
+      else amtInput.value += key;
+    }));
+    document.getElementById('addMultiItemBtn').addEventListener('click', () => {
+      const note = (document.getElementById('multiNoteInput').value || '').trim();
+      const amount = Number(document.getElementById('multiAmtInput').value);
+      if (!note || !Number.isFinite(amount) || amount <= 0) return toast('กรอกรายการย่อยและจำนวนเงิน');
+      multiDraftItems.push({ note, amount });
+      document.getElementById('multiNoteInput').value = '';
+      document.getElementById('multiAmtInput').value = '';
+      renderMultiList();
+    });
+    document.getElementById('scanReceiptBtn').addEventListener('click', () => {
+      document.getElementById('sheetAmount').value = '185';
+      document.getElementById('sheetNote').value = 'ใบเสร็จร้านกาแฟ (สแกนจำลอง)';
+      toast('ดึงยอดจากใบเสร็จจำลองแล้ว');
+    });
+    document.getElementById('saveEntryBtn').addEventListener('click', () => {
+      const errEl = document.getElementById('sheetError');
+      const walletId = state.sheet.walletId || getWallets()[0].id;
+      const date = document.getElementById('sheetDate').value || new Date().toISOString().slice(0, 10);
+      if (state.sheet.type === 'multi') {
+        if (multiDraftItems.length === 0) { errEl.textContent = 'กรุณาเพิ่มรายการย่อยอย่างน้อย 1 รายการ'; errEl.classList.remove('hidden'); return; }
+        multiDraftItems.forEach((it, i) => state.transactions.push({ id: 'tx-' + Date.now() + '-' + i, mode: state.mode, walletId, type: 'expense', category: state.sheet.category || 'อาหาร', amount: it.amount, note: it.note, date }));
+        saveState(); document.getElementById('addSheetBackdrop').classList.add('hidden'); render(); toast(`บันทึก ${multiDraftItems.length} รายการแล้ว`); return;
+      }
+      const amt = evalExpr(document.getElementById('sheetAmount').value);
+      if (!Number.isFinite(amt) || amt <= 0) { errEl.textContent = 'กรุณากรอกจำนวนเงินมากกว่า 0'; errEl.classList.remove('hidden'); return; }
+      const type = state.sheet.type === 'income' ? 'income' : 'expense';
+      const note = document.getElementById('sheetNote').value.trim();
+      const category = state.sheet.category || (type === 'income' ? 'รายรับ' : 'อาหาร');
+      state.transactions.push({ id: 'tx-' + Date.now(), mode: state.mode, walletId, type, category, amount: amt, note: note || category, date });
+      saveState(); document.getElementById('addSheetBackdrop').classList.add('hidden'); render(); toast('บันทึกรายการแล้ว');
+    });
+    document.getElementById('cancelBudgetBtn').addEventListener('click', () => {
+      document.getElementById('budgetModal').classList.add('hidden');
+      document.getElementById('budgetModal').classList.remove('flex');
+    });
+    document.getElementById('saveBudgetBtn').addEventListener('click', () => {
+      state.budgets[document.getElementById('budgetCatSelect').value] = Number(document.getElementById('budgetLimitInput').value) || 0;
+      saveState(); document.getElementById('budgetModal').classList.add('hidden'); document.getElementById('budgetModal').classList.remove('flex'); render(); toast('บันทึกงบประมาณแล้ว');
+    });
+
+    // จัดการหมวดหมู่ (เพิ่ม / แก้ไขชื่อ / เปลี่ยนไอคอน)
+    const QUICK_EMOJIS = ['🍚','☕','🧃','🚌','🚕','🛒','⛽','🏠','💡','📱','🚗','🐷','🛡️','🎮','💳','👕','🩺','📚','💻','🧹','💄','✨','🎁','🐶','🧳','📖','🙏','📈','🚑','🎟️','💰','💼','🏪','📦','👩‍🍳','🛵'];
+
+    function openCatManager() {
+      const modal = document.getElementById('catManagerModal');
+      const emojiBox = document.getElementById('emojiQuickPicker');
+      emojiBox.innerHTML = QUICK_EMOJIS.map(e => `<button type="button" data-em="${e}" class="em-btn w-8 h-8 rounded-lg border text-base flex items-center justify-center bg-white cursor-pointer" style="border-color: var(--border-soft);">${e}</button>`).join('');
+      emojiBox.querySelectorAll('.em-btn').forEach(b => b.addEventListener('click', () => {
+        document.getElementById('newCatIconInput').value = b.dataset.em;
+      }));
+      renderCatManagerList();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function ensureCustomCatArray(type) {
+      const t = type === 'income' ? 'income' : 'expense';
+      const key = `${state.mode}_${t}`;
+      if (!state.customCategories) state.customCategories = {};
+      if (!Array.isArray(state.customCategories[key])) {
+        state.customCategories[key] = getActiveCategories(t).map(c => ({ ...c }));
+      }
+      return state.customCategories[key];
+    }
+
+    function renderCatManagerList() {
+      const list = ensureCustomCatArray(state.sheet.type);
+      const box = document.getElementById('catManagerList');
+      box.innerHTML = list.map((c, idx) => `
+        <div class="flex items-center gap-1.5 p-1.5 rounded-xl border bg-white" style="border-color: var(--border-soft);">
+          <input type="text" data-cidx="${idx}" data-field="icon" value="${c.icon}" class="cat-edit-input w-10 px-1 py-1 rounded-lg border text-center text-base" style="border-color: var(--border-soft);" />
+          <input type="text" data-cidx="${idx}" data-field="name" value="${c.name}" class="cat-edit-input flex-1 px-2 py-1 rounded-lg border text-xs font-semibold" style="border-color: var(--border-soft);" />
+          <button type="button" data-delcidx="${idx}" class="del-cat-btn text-[10px] px-2 py-1 rounded-lg cursor-pointer" style="background: var(--bg-soft);">ลบ</button>
+        </div>
+      `).join('');
+
+      box.querySelectorAll('.cat-edit-input').forEach(inp => inp.addEventListener('change', () => {
+        const idx = Number(inp.dataset.cidx);
+        const field = inp.dataset.field;
+        const arr = ensureCustomCatArray(state.sheet.type);
+        if (arr[idx]) {
+          arr[idx][field] = inp.value.trim() || arr[idx][field];
+          saveState();
+          renderSheetControls();
+          toast('แก้ไขหมวดหมู่แล้ว');
+        }
+      }));
+      box.querySelectorAll('.del-cat-btn').forEach(btn => btn.addEventListener('click', () => {
+        const arr = ensureCustomCatArray(state.sheet.type);
+        if (arr.length <= 1) return toast('ต้องมีอย่างน้อย 1 หมวดหมู่');
+        arr.splice(Number(btn.dataset.delcidx), 1);
+        saveState();
+        renderCatManagerList();
+        renderSheetControls();
+      }));
+    }
+
+    document.getElementById('openManageCatsBtn').addEventListener('click', openCatManager);
+    document.getElementById('closeCatManagerBtn').addEventListener('click', () => {
+      document.getElementById('catManagerModal').classList.add('hidden');
+      document.getElementById('catManagerModal').classList.remove('flex');
+    });
+    document.getElementById('addNewCatBtn').addEventListener('click', () => {
+      const icon = (document.getElementById('newCatIconInput').value || '✨').trim();
+      const name = (document.getElementById('newCatNameInput').value || '').trim();
+      if (!name) return toast('กรอกชื่อหมวดหมู่ก่อนครับ');
+      const arr = ensureCustomCatArray(state.sheet.type);
+      arr.unshift({ name, icon });
+      document.getElementById('newCatNameInput').value = '';
+      state.sheet.category = name;
+      saveState();
+      renderCatManagerList();
+      renderSheetControls();
+      toast('เพิ่มหมวดหมู่ใหม่แล้ว');
+    });
+
+    // ลงทะเบียน PWA (Manifest + Service Worker) เพื่อให้เบราว์เซอร์กดปุ่ม "ติดตั้ง" แอปได้
+    (function setupPWA() {
+      const bunnyIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#D6ECFA"/><g transform="translate(16,16) scale(2.5)"><ellipse cx="24" cy="18" rx="6" ry="14" fill="#FFFFFF" stroke="#2B2429" stroke-width="2.2" transform="rotate(-8 24 18)"/><ellipse cx="40" cy="18" rx="6" ry="14" fill="#FFFFFF" stroke="#2B2429" stroke-width="2.2" transform="rotate(8 40 18)"/><ellipse cx="24" cy="19" rx="2.8" ry="8" fill="#F9B5CA" transform="rotate(-8 24 19)"/><ellipse cx="40" cy="19" rx="2.8" ry="8" fill="#F9B5CA" transform="rotate(8 40 19)"/><circle cx="32" cy="36" r="15" fill="#FFFFFF" stroke="#2B2429" stroke-width="2.2"/><circle cx="27" cy="35" r="2" fill="#2B2429"/><circle cx="37" cy="35" r="2" fill="#2B2429"/><path d="M29 40 Q32 43 35 40" fill="none" stroke="#2B2429" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="38" r="2.6" fill="#F9B5CA" opacity="0.7"/><circle cx="42" cy="38" r="2.6" fill="#F9B5CA" opacity="0.7"/></g></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(bunnyIconSvg);
+
+      const manifest = {
+        name: 'Ounjai Pod — บัญชีรายรับ-รายจ่าย',
+        short_name: 'Ounjai Pod',
+        start_url: location.href,
+        display: 'standalone',
+        background_color: '#F1F8FD',
+        theme_color: '#4EA8DE',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+
+      try {
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        const swCode = `
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(fetch(e.request).catch(() => new Response('Offline', { status: 503 })));
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'text/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        } catch (e) {}
+      }
+    })();
+
+    render();
+  </script>
+</body>
+</html>
